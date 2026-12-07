@@ -1,14 +1,14 @@
 {
-  "name": "Nuvio — Votes TMDB",
-  "version": "2.0.0",
-  "description": "Affiche le nombre total de votes TMDB pour les films et séries.",
+  "name": "Nuvio — Note Trakt",
+  "version": "3.0.0",
+  "description": "Affiche la note moyenne Trakt sur 10 pour les films et séries.",
   "author": "Plugin indépendant",
   "scrapers": [
     {
       "id": "tmdb-fr-reviews",
-      "name": "Votes TMDB",
-      "description": "Nombre total de votes TMDB pour les films et séries.",
-      "version": "2.0.0",
+      "name": "Note Trakt",
+      "description": "Note moyenne publique Trakt sur 10 pour les films et séries.",
+      "version": "3.0.0",
       "filename": "tmdb-votes.js",
       "supportedTypes": [
         "movie",
@@ -19,10 +19,10 @@
       ],
       "ratingSources": [
         {
-          "source": "tmdb-votes",
-          "name": "Votes TMDB",
+          "source": "trakt-score",
+          "name": "Trakt",
           "max": 10,
-          "icon": "https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f4ca.png"
+          "icon": "https://app.trakt.tv/pwa/ios/apple-touch-icon.png"
         }
       ],
       "supportedPlatforms": [
