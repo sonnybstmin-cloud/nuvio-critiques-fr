@@ -2,6 +2,7 @@
 var CritiquesFR = (function () {
   var SOURCE = "tmdb-fr-reviews";
   var CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+  var CACHE_VERSION = "v2";
   var MAX_PAGES = 3; // Up to 60 recent reviews, within Nuvio's short add-on timeout.
   var inFlight = Object.create(null);
 
@@ -29,7 +30,7 @@ var CritiquesFR = (function () {
   }
 
   function cacheKey(type, tmdbId) {
-    return "critiques-fr:v1:" + type + ":" + tmdbId;
+    return "critiques-fr:" + CACHE_VERSION + ":" + type + ":" + tmdbId;
   }
 
   function readCache(key) {
@@ -89,17 +90,31 @@ var CritiquesFR = (function () {
   function collectRatings(mediaPath, apiKey, page, lastPage, values) {
     return requestPage(mediaPath, apiKey, page).then(function (data) {
       var reviews = data && Array.isArray(data.results) ? data.results : [];
+      var ratedOnPage = 0;
       for (var i = 0; i < reviews.length; i++) {
         var rating = reviewRating(reviews[i]);
-        if (rating !== null) values.push(rating);
+        if (rating !== null) {
+          values.push(rating);
+          ratedOnPage++;
+        }
+      }
+      if (typeof console !== "undefined" && console.log) {
+        console.log("Critiques FR: page " + page + " — " + reviews.length +
+          " avis reçus, " + ratedOnPage + " avis FR avec note; total_pages=" +
+          String(data && data.total_pages));
       }
       var reportedPages = Number(data && data.total_pages);
       var pageLimit = Math.min(MAX_PAGES, lastPage || (isFinite(reportedPages) && reportedPages > 0 ? reportedPages : 1));
       var nextLastPage = lastPage || pageLimit;
       if (page < pageLimit) return collectRatings(mediaPath, apiKey, page + 1, nextLastPage, values);
-      if (!values.length) return null;
+      if (!values.length) {
+        if (typeof console !== "undefined" && console.log) console.log("Critiques FR: aucune note française exploitable après " + page + " page(s).");
+        return null;
+      }
       var sum = values.reduce(function (total, value) { return total + value; }, 0);
-      return Math.round((sum / values.length) * 100) / 100;
+      var average = Math.round((sum / values.length) * 100) / 100;
+      if (typeof console !== "undefined" && console.log) console.log("Critiques FR: moyenne " + average + "/10 calculée sur " + values.length + " avis.");
+      return average;
     });
   }
 
@@ -132,6 +147,10 @@ var CritiquesFR = (function () {
   function getRatings(type, id, context) {
     var apiKey = getApiKey();
     var tmdbId = resolveTmdbId(id, context);
+    if (typeof console !== "undefined" && console.log) {
+      console.log("Critiques FR: getRatings type=" + String(type) + " id=" + String(id) +
+        " tmdbId=" + String(tmdbId || "introuvable") + " clé=" + (apiKey ? "présente" : "absente"));
+    }
     if (!apiKey || !tmdbId) return Promise.resolve([]);
     return loadRating(type, tmdbId, apiKey).then(function (value) {
       return value === null ? [] : [{ source: SOURCE, value: value }];
