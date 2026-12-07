@@ -171,8 +171,8 @@ var CritiquesFR = (function () {
     var text = String(value || "").replace(/<[^>]*>/g, " ")
       .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
       .replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-      .replace(/\\s+/g, " ").trim();
-    if (text.length > limit) text = text.slice(0, limit).replace(/\\s+\\S*$/, "") + "…";
+      .replace(/\s+/g, " ").trim();
+    if (text.length > limit) text = text.slice(0, limit).replace(/\s+\S*$/, "") + "…";
     return text;
   }
 
@@ -253,8 +253,8 @@ var CritiquesFR = (function () {
           var ratingText = typeof rating === "number" && isFinite(rating) && rating >= 0 && rating <= 10
             ? " — note " + rating + "/10" : " — sans note";
           var excerpt = displayText(review.content, 600);
-          return "\\n\\n" + (index + 1) + ". " + author + ratingText +
-            (excerpt ? "\\n" + excerpt : "\\n(Aucun texte fourni.)");
+          return "\n\n" + (index + 1) + ". " + author + ratingText +
+            (excerpt ? "\n" + excerpt : "\\n(Aucun texte fourni.)");
         });
         description += excerpts.join("");
       }
