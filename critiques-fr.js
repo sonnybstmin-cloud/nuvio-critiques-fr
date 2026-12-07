@@ -288,7 +288,7 @@ var CritiquesFR = (function () {
             ? " — note " + rating + "/10" : " — sans note";
           var excerpt = displayText(review.content, 600);
           return "\n\n" + (index + 1) + ". " + author + ratingText +
-            (excerpt ? "\n" + excerpt : "\\n(Aucun texte fourni.)");
+            (excerpt ? "\n" + excerpt : "\n(Aucun texte fourni.)");
         });
         description += excerpts.join("");
       }
