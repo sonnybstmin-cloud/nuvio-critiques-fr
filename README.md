@@ -1,11 +1,11 @@
 # Critiques FR pour Nuvio (Apple TV)
 
-Plugin indépendant qui ajoute la source **Critiques FR** à la rangée des notes externes de Nuvio. Pour un film ou une série, il calcule la moyenne des notes numériques des avis TMDB en français, sur 10. Les avis sans note ne sont pas inclus ; si aucune note exploitable n’existe, le plugin ne renvoie aucune note.
+Plugin indépendant pour Nuvio (Apple TV). Il calcule la moyenne sur 10 des notes numériques d’avis TMDB en français lorsqu’elles existent. Il ajoute aussi une recherche « Avis FR — Films / Séries » : ouvrez un résultat pour lire jusqu’à trois extraits d’avis en français, avec le nombre d’avis trouvés et l’indication des notes manquantes.
 
 ## Fichiers
 
 - `manifest.json` : manifeste du dépôt Nuvio.
-- `critiques-fr.js` : logique du plugin.
+- `critiques-fr.js` : logique du plugin (notes, recherche et fiches d’avis).
 - `config.example.json` : exemple avec une valeur fictive ; ce fichier n’est pas chargé automatiquement.
 
 ## Configuration de TMDB
@@ -38,7 +38,7 @@ py -m http.server 8080 --directory .
 
 Depuis l’Apple TV, ajoutez `http://ADRESSE-IP-DE-L-ORDINATEUR:8080/manifest.json`. L’ordinateur doit rester allumé et le serveur actif. Cette méthode convient aux essais sur le réseau local.
 
-## Calcul et limites
+## Consulter les avis français\n\nDans Nuvio, cherchez un titre dans **Avis FR — Films** ou **Avis FR — Séries**, puis ouvrez le résultat **Avis FR — [titre]**. Sa fiche affiche le nombre d’avis français présents dans les pages consultées et jusqu’à trois extraits, en précisant quand un avis n’a pas de note. Cette fiche de consultation est un résultat séparé : le système officiel des plugins Nuvio ne permet pas d’ajouter un bloc de texte personnalisé à la fiche TMDB/Cinemeta d’origine. Les plugins peuvent fournir des notes numériques dans la rangée externe et des métadonnées pour leurs propres identifiants ; cette version utilise donc un identifiant dédié `critiques-fr:` pour ces fiches, tout en gardant la source de note active pour les identifiants IMDb et TMDB usuels.\n\n## Calcul et limites
 
 - Le plugin utilise `context.tmdbId`, fourni par Nuvio quand l’identifiant TMDB est disponible. La documentation tvOS indique que Nuvio transmet ce contexte et résout aussi les identifiants IMDb `tt…` vers TMDB pour les appels de notes. Le plugin accepte également les formes TMDB documentées `tmdb:<id>`, `tmdb/<id>` et les identifiants numériques. Il ne fait pas de recherche approximative par titre.
 - Il appelle `/movie/{movie_id}/reviews` pour les films et `/tv/{series_id}/reviews` pour les séries, puis conserve les avis dont `iso_639_1` vaut `fr` et dont `author_details.rating` est un nombre compris entre 0 et 10.
@@ -55,7 +55,7 @@ Le champ de résultat `url` est préservé par le modèle de note de Nuvio, mais
 
 ## Vérification de compatibilité
 
-Le format est basé sur la documentation et l’implémentation publiques de Nuvio. Il s’agit d’un plugin JavaScript tvOS, utilisant `resources: ["ratings"]`, `ratingSources` et `getRatings(type, id, context)`. Il ne modifie aucun fichier du dépôt Nuvio.
+Le format est basé sur la documentation et l’implémentation publiques de Nuvio. Il s’agit d’un plugin JavaScript tvOS, utilisant `resources: ["ratings", "catalog", "meta"]`, `ratingSources`, `getRatings(type, id, context)`, `getCatalog(type, id, extra)` et `getMeta(type, id)`. Il ne modifie aucun fichier du dépôt Nuvio.
 
 ## Références officielles
 
