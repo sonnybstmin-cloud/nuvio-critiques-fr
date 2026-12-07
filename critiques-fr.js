@@ -1,6 +1,7 @@
 /* Nuvio tvOS plugin: average numeric ratings from French TMDB user reviews. */
 var CritiquesFR = (function () {
   var SOURCE = "tmdb-fr-reviews";
+  var VOTE_SOURCE = "tmdb-votes";
   var CACHE_TTL_MS = 24 * 60 * 60 * 1000;
   var CACHE_VERSION = "v3";
   var MAX_PAGES = 3; // Up to 60 recent reviews, within Nuvio's short add-on timeout.
@@ -144,6 +145,33 @@ var CritiquesFR = (function () {
     return inFlight[key];
   }
 
+  function loadVoteCount(type, tmdbId, apiKey) {
+    var normalizedType = String(type || "").toLowerCase();
+    var mediaPath;
+    if (normalizedType === "movie") mediaPath = "movie/" + tmdbId;
+    else if (normalizedType === "series" || normalizedType === "tv") mediaPath = "tv/" + tmdbId;
+    else return Promise.resolve(null);
+
+    var key = cacheKey("votes-" + mediaPath.split("/")[0], tmdbId);
+    var cached = readCache(key);
+    if (cached.hit) return Promise.resolve(cached.value);
+    if (inFlight[key]) return inFlight[key];
+
+    inFlight[key] = tmdbJSON(mediaPath, apiKey, "language=fr-FR").then(function (data) {
+      var count = data && data.vote_count;
+      if (typeof count !== "number" || !isFinite(count) || count <= 0) return null;
+      writeCache(key, count);
+      return count;
+    }).catch(function (error) {
+      if (typeof console !== "undefined" && console.warn) console.warn("Votes TMDB: " + error.message);
+      return null;
+    }).then(function (value) {
+      delete inFlight[key];
+      return value;
+    });
+    return inFlight[key];
+  }
+
   function getRatings(type, id, context) {
     var apiKey = getApiKey();
     var tmdbId = resolveTmdbId(id, context);
@@ -152,8 +180,14 @@ var CritiquesFR = (function () {
         " tmdbId=" + String(tmdbId || "introuvable") + " clé=" + (apiKey ? "présente" : "absente"));
     }
     if (!apiKey || !tmdbId) return Promise.resolve([]);
-    return loadRating(type, tmdbId, apiKey).then(function (value) {
-      return value === null ? [] : [{ source: SOURCE, value: value }];
+    return Promise.all([
+      loadRating(type, tmdbId, apiKey),
+      loadVoteCount(type, tmdbId, apiKey)
+    ]).then(function (values) {
+      var ratings = [];
+      if (values[0] !== null) ratings.push({ source: SOURCE, value: values[0] });
+      if (values[1] !== null) ratings.push({ source: VOTE_SOURCE, value: values[1] });
+      return ratings;
     });
   }
 
