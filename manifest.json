@@ -1,30 +1,23 @@
 {
-  "name": "Nuvio — Critiques FR",
-  "version": "1.2.1",
-  "description": "Recherche et extraits d’avis TMDB en français, notes et nombre de votes TMDB.",
+  "name": "Nuvio — Votes TMDB",
+  "version": "2.0.0",
+  "description": "Affiche le nombre total de votes TMDB pour les films et séries.",
   "author": "Plugin indépendant",
   "scrapers": [
     {
       "id": "tmdb-fr-reviews",
-      "name": "Critiques FR",
-      "description": "Notes d’avis français et nombre de votes TMDB.",
-      "version": "1.2.1",
-      "filename": "critiques-fr.js",
+      "name": "Votes TMDB",
+      "description": "Nombre total de votes TMDB pour les films et séries.",
+      "version": "2.0.0",
+      "filename": "tmdb-votes.js",
       "supportedTypes": [
         "movie",
         "series"
       ],
       "resources": [
-        "ratings",
-        "catalog",
-        "meta"
+        "ratings"
       ],
       "ratingSources": [
-        {
-          "source": "tmdb-fr-reviews",
-          "name": "Critiques FR",
-          "max": 10
-        },
         {
           "source": "tmdb-votes",
           "name": "Votes TMDB",
@@ -36,41 +29,7 @@
         "tvos"
       ],
       "enabled": true,
-      "hasSettings": true,
-      "idPrefixes": [
-        "tt",
-        "tmdb",
-        "critiques-fr:"
-      ],
-      "catalogs": [
-        {
-          "type": "movie",
-          "id": "search-movies",
-          "name": "Avis FR — Films",
-          "extra": [
-            {
-              "name": "search",
-              "isRequired": true
-            }
-          ],
-          "showInHome": false
-        },
-        {
-          "type": "series",
-          "id": "search-series",
-          "name": "Avis FR — Séries",
-          "extra": [
-            {
-              "name": "search",
-              "isRequired": true
-            }
-          ],
-          "showInHome": false
-        }
-      ],
-      "contentLanguage": [
-        "fr"
-      ]
+      "hasSettings": true
     }
   ]
 }
