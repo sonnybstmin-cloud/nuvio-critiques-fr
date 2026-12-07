@@ -223,7 +223,7 @@ var CritiquesFR = (function () {
   }
 
   function getMeta(type, id) {
-    var match = /^critiques-fr:(movie|tv):(\\d+)$/.exec(String(id || ""));
+    var match = /^critiques-fr:(movie|tv):(\d+)$/.exec(String(id || ""));
     var apiKey = getApiKey();
     if (!match || !apiKey) return Promise.resolve(null);
     var media = match[1];
