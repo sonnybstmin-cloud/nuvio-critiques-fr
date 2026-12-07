@@ -2,7 +2,7 @@
 var CritiquesFR = (function () {
   var SOURCE = "tmdb-fr-reviews";
   var CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-  var CACHE_VERSION = "v2";
+  var CACHE_VERSION = "v3";
   var MAX_PAGES = 3; // Up to 60 recent reviews, within Nuvio's short add-on timeout.
   var inFlight = Object.create(null);
 
@@ -157,6 +157,131 @@ var CritiquesFR = (function () {
     });
   }
 
+
+  function tmdbJSON(path, apiKey, query) {
+    var url = "https://api.themoviedb.org/3/" + path + "?api_key=" +
+      encodeURIComponent(apiKey) + (query ? "&" + query : "");
+    return fetch(url, { method: "GET", headers: { Accept: "application/json" } }).then(function (response) {
+      if (!response || !response.ok) throw new Error("TMDB HTTP " + (response ? response.status : 0));
+      return response.json();
+    });
+  }
+
+  function displayText(value, limit) {
+    var text = String(value || "").replace(/<[^>]*>/g, " ")
+      .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+      .replace(/\\s+/g, " ").trim();
+    if (text.length > limit) text = text.slice(0, limit).replace(/\\s+\\S*$/, "") + "…";
+    return text;
+  }
+
+  function collectFrenchReviews(mediaPath, apiKey, page, lastPage, reviews) {
+    return requestPage(mediaPath, apiKey, page).then(function (data) {
+      var results = data && Array.isArray(data.results) ? data.results : [];
+      for (var i = 0; i < results.length; i++) {
+        if (String(results[i] && results[i].iso_639_1 || "").toLowerCase() === "fr") reviews.push(results[i]);
+      }
+      var reportedPages = Number(data && data.total_pages);
+      var pageLimit = Math.min(MAX_PAGES, lastPage || (isFinite(reportedPages) && reportedPages > 0 ? reportedPages : 1));
+      var nextLastPage = lastPage || pageLimit;
+      if (page < pageLimit) return collectFrenchReviews(mediaPath, apiKey, page + 1, nextLastPage, reviews);
+      return { reviews: reviews, pagesRead: page, totalPages: isFinite(reportedPages) ? reportedPages : 0 };
+    });
+  }
+
+  function getCatalog(type, id, extra) {
+    extra = extra || {};
+    var normalizedType = String(type || "").toLowerCase();
+    var media = id === "search-movies" && normalizedType === "movie" ? "movie" :
+      (id === "search-series" && (normalizedType === "series" || normalizedType === "tv") ? "tv" : null);
+    var query = String(extra.search || "").trim();
+    var apiKey = getApiKey();
+    if (!media || !query || !apiKey) return Promise.resolve({ metas: [] });
+    var page = Math.max(1, Number(extra.skip || 0) / 20 + 1);
+    page = Math.floor(page);
+    return tmdbJSON("search/" + media, apiKey,
+      "query=" + encodeURIComponent(query) + "&language=fr-FR&page=" + page).then(function (data) {
+      var results = data && Array.isArray(data.results) ? data.results : [];
+      return { metas: results.map(function (item) {
+        var itemType = media === "tv" ? "series" : "movie";
+        var title = item.title || item.name || query;
+        var date = item.release_date || item.first_air_date || "";
+        return {
+          id: "critiques-fr:" + media + ":" + String(item.id),
+          type: itemType,
+          name: "Avis FR — " + title,
+          poster: item.poster_path ? "https://image.tmdb.org/t/p/w500" + item.poster_path : undefined,
+          releaseInfo: date ? date.slice(0, 4) : undefined,
+          description: "Ouvrez cette fiche pour consulter les avis TMDB rédigés en français."
+        };
+      }) };
+    }).catch(function (error) {
+      if (typeof console !== "undefined" && console.warn) console.warn("Avis FR: recherche TMDB — " + error.message);
+      return { metas: [] };
+    });
+  }
+
+  function getMeta(type, id) {
+    var match = /^critiques-fr:(movie|tv):(\\d+)$/.exec(String(id || ""));
+    var apiKey = getApiKey();
+    if (!match || !apiKey) return Promise.resolve(null);
+    var media = match[1];
+    var tmdbId = match[2];
+    var mediaPath = media + "/" + tmdbId;
+    var requestKey = mediaPath;
+    if (metaInFlight[requestKey]) return metaInFlight[requestKey];
+    metaInFlight[requestKey] = Promise.all([
+      tmdbJSON(mediaPath, apiKey, "language=fr-FR"),
+      collectFrenchReviews(mediaPath, apiKey, 1, 0, [])
+    ]).then(function (data) {
+      var details = data[0] || {};
+      var summary = data[1] || { reviews: [], pagesRead: 0, totalPages: 0 };
+      var title = details.title || details.name || ("TMDB " + tmdbId);
+      var frenchReviews = summary.reviews || [];
+      var description;
+      if (!frenchReviews.length) {
+        description = "Aucun avis rédigé en français trouvé dans les " + summary.pagesRead +
+          " première(s) page(s) consultée(s) de TMDB.";
+      } else {
+        description = frenchReviews.length + " avis rédigé" + (frenchReviews.length > 1 ? "s" : "") +
+          " en français repéré" + (frenchReviews.length > 1 ? "s" : "") +
+          " (jusqu'à " + MAX_PAGES + " pages consultées).";
+        var excerpts = frenchReviews.slice(0, 3).map(function (review, index) {
+          var author = displayText(review.author || "Utilisateur TMDB", 80);
+          var rating = review.author_details && review.author_details.rating;
+          var ratingText = typeof rating === "number" && isFinite(rating) && rating >= 0 && rating <= 10
+            ? " — note " + rating + "/10" : " — sans note";
+          var excerpt = displayText(review.content, 600);
+          return "\\n\\n" + (index + 1) + ". " + author + ratingText +
+            (excerpt ? "\\n" + excerpt : "\\n(Aucun texte fourni.)");
+        });
+        description += excerpts.join("");
+      }
+      var date = details.release_date || details.first_air_date || "";
+      var itemType = media === "tv" ? "series" : "movie";
+      return { meta: {
+        id: id,
+        type: itemType,
+        name: "Avis FR — " + title,
+        poster: details.poster_path ? "https://image.tmdb.org/t/p/w500" + details.poster_path : undefined,
+        background: details.backdrop_path ? "https://image.tmdb.org/t/p/w1280" + details.backdrop_path : undefined,
+        releaseInfo: date ? date.slice(0, 4) : undefined,
+        genres: Array.isArray(details.genres) ? details.genres.map(function (genre) { return genre.name; }) : [],
+        description: description
+      } };
+    }).catch(function (error) {
+      if (typeof console !== "undefined" && console.warn) console.warn("Avis FR: fiche TMDB — " + error.message);
+      return null;
+    }).then(function (result) {
+      delete metaInFlight[requestKey];
+      return result;
+    });
+    return metaInFlight[requestKey];
+  }
+
+  var metaInFlight = Object.create(null);
+
   function onSettings() {
     return [{
       key: "tmdbApiKey",
@@ -181,7 +306,7 @@ var CritiquesFR = (function () {
     });
   }
 
-  return { getRatings: getRatings, onSettings: onSettings, onVerify: onVerify };
+  return { getRatings: getRatings, getCatalog: getCatalog, getMeta: getMeta, onSettings: onSettings, onVerify: onVerify };
 })();
 
 function getRatings(type, id, context) {
