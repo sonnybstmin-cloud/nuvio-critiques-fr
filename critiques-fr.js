@@ -313,6 +313,14 @@ function getRatings(type, id, context) {
   return CritiquesFR.getRatings(type, id, context);
 }
 
+function getCatalog(type, id, extra) {
+  return CritiquesFR.getCatalog(type, id, extra);
+}
+
+function getMeta(type, id) {
+  return CritiquesFR.getMeta(type, id);
+}
+
 function onSettings() {
   return CritiquesFR.onSettings();
 }
@@ -326,6 +334,8 @@ function onVerify(settings) {
 // settings form and ratings callback are visible to the app.
 module.exports = {
   getRatings: getRatings,
+  getCatalog: getCatalog,
+  getMeta: getMeta,
   onSettings: onSettings,
   onVerify: onVerify
 };
