@@ -1,0 +1,28 @@
+{
+  "name": "Nuvio — Critiques FR",
+  "version": "1.0.0",
+  "description": "Moyenne des notes des avis TMDB rédigés en français.",
+  "author": "Plugin indépendant",
+  "scrapers": [
+    {
+      "id": "tmdb-fr-reviews",
+      "name": "Critiques FR",
+      "description": "Moyenne sur 10 des notes des avis TMDB en français.",
+      "version": "1.0.0",
+      "filename": "critiques-fr.js",
+      "supportedTypes": ["movie", "series"],
+      "resources": ["ratings"],
+      "ratingSources": [
+        {
+          "source": "tmdb-fr-reviews",
+          "name": "Critiques FR",
+          "max": 10
+        }
+      ],
+      "supportedPlatforms": ["tvos"],
+      "enabled": true,
+      "hasSettings": true
+    }
+  ]
+}
+
