@@ -177,3 +177,12 @@ function onVerify(settings) {
   return CritiquesFR.onVerify(settings);
 }
 
+// Nuvio evaluates scraper code inside a private wrapper and invokes exported
+// functions through module.exports. Keep these assignments explicit so the
+// settings form and ratings callback are visible to the app.
+module.exports = {
+  getRatings: getRatings,
+  onSettings: onSettings,
+  onVerify: onVerify
+};
+
