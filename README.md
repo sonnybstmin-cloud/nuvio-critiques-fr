@@ -1,6 +1,6 @@
 # Note Trakt pour Nuvio (Apple TV)
 
-Ce plugin indépendant affiche la note moyenne publique Trakt d'un film ou d'une série, sur une échelle de 0 à 10. L'icône officielle Trakt identifie la source.
+Ce plugin indépendant affiche la note moyenne publique Trakt d'un film ou d'une série, sur une échelle de 0 à 10. L'icône Trakt fournie pour le plugin identifie la source.
 
 ## Installation et configuration
 
@@ -30,4 +30,4 @@ L'identifiant interne du fournisseur Nuvio est conservé afin de préserver l'in
 
 ## Attribution et marque
 
-Cette application utilise Trakt mais n'est ni approuvée ni certifiée par Trakt. Le Client ID est celui de votre application Trakt ; ne publiez pas de Client Secret. L'icône Trakt sert uniquement à identifier la source de la note. Consultez la [politique d'utilisation de l'API Trakt](https://developer.trakt.tv/docs/api-use-policy) et ses [règles de marque](https://app.trakt.tv/branding).
+Cette application utilise Trakt mais n'est ni approuvée ni certifiée par Trakt. Le Client ID est celui de votre application Trakt ; ne publiez pas de Client Secret. L'icône fournie sert uniquement à identifier la source de la note. Consultez la [politique d'utilisation de l'API Trakt](https://developer.trakt.tv/docs/api-use-policy) et ses [règles de marque](https://app.trakt.tv/branding).
