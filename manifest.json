@@ -1,6 +1,6 @@
 {
   "name": "Nuvio — Critiques FR",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Recherche et extraits d’avis TMDB en français, notes et nombre de votes TMDB.",
   "author": "Plugin indépendant",
   "scrapers": [
@@ -8,7 +8,7 @@
       "id": "tmdb-fr-reviews",
       "name": "Critiques FR",
       "description": "Notes d’avis français et nombre de votes TMDB.",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "filename": "critiques-fr.js",
       "supportedTypes": [
         "movie",
