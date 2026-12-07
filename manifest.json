@@ -1,17 +1,24 @@
 {
   "name": "Nuvio — Critiques FR",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Moyenne des notes des avis TMDB rédigés en français.",
   "author": "Plugin indépendant",
   "scrapers": [
     {
       "id": "tmdb-fr-reviews",
       "name": "Critiques FR",
-      "description": "Moyenne sur 10 des notes des avis TMDB en français.",
-      "version": "1.0.2",
+      "description": "Moyenne des avis français notés et recherche d’extraits d’avis TMDB.",
+      "version": "1.1.0",
       "filename": "critiques-fr.js",
-      "supportedTypes": ["movie", "series"],
-      "resources": ["ratings"],
+      "supportedTypes": [
+        "movie",
+        "series"
+      ],
+      "resources": [
+        "ratings",
+        "catalog",
+        "meta"
+      ],
       "ratingSources": [
         {
           "source": "tmdb-fr-reviews",
@@ -19,10 +26,45 @@
           "max": 10
         }
       ],
-      "supportedPlatforms": ["tvos"],
+      "supportedPlatforms": [
+        "tvos"
+      ],
       "enabled": true,
-      "hasSettings": true
+      "hasSettings": true,
+      "idPrefixes": [
+        "tt",
+        "tmdb",
+        "critiques-fr:"
+      ],
+      "catalogs": [
+        {
+          "type": "movie",
+          "id": "search-movies",
+          "name": "Avis FR — Films",
+          "extra": [
+            {
+              "name": "search",
+              "isRequired": true
+            }
+          ],
+          "showInHome": false
+        },
+        {
+          "type": "series",
+          "id": "search-series",
+          "name": "Avis FR — Séries",
+          "extra": [
+            {
+              "name": "search",
+              "isRequired": true
+            }
+          ],
+          "showInHome": false
+        }
+      ],
+      "contentLanguage": [
+        "fr"
+      ]
     }
   ]
 }
-
